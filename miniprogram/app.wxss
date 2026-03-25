@@ -1,0 +1,144 @@
+/* 设计系统 — 博物馆 AI 导览伴侣 */
+
+/* 色彩系统 (古铜金+象牙白) */
+page {
+  --primary: #8B6914;
+  --primary-light: #F5EFE0;
+  --primary-dark: #6B5010;
+  --text-primary: #1A1A1A;
+  --text-secondary: #666666;
+  --text-tertiary: #999999;
+  --success: #07C160;
+  --warning: #E6A23C;
+  --error: #E34D59;
+  --bg-page: #F7F5F0;
+  --bg-card: #FFFFFF;
+  --border: #E8E4DC;
+
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: -apple-system, "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.8;
+}
+
+/* 间距系统 */
+.p-page { padding: 32rpx; }
+.p-block { padding: 24rpx; }
+.p-element { padding: 16rpx; }
+.p-tight { padding: 8rpx; }
+.mb-block { margin-bottom: 24rpx; }
+.mb-element { margin-bottom: 16rpx; }
+.mb-tight { margin-bottom: 8rpx; }
+
+/* 字体层级 */
+.text-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+.text-subtitle {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.text-body {
+  font-size: 28rpx;
+  color: var(--text-primary);
+  line-height: 1.8;
+}
+.text-secondary {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+.text-caption {
+  font-size: 22rpx;
+  color: var(--text-tertiary);
+}
+
+/* 朝代标签 */
+.tag-dynasty {
+  display: inline-block;
+  font-size: 24rpx;
+  color: var(--primary);
+  background-color: var(--primary-light);
+  padding: 4rpx 16rpx;
+  border-radius: 4rpx;
+}
+
+/* 匹配度 */
+.confidence-bar {
+  display: inline-block;
+  width: 120rpx;
+  height: 6rpx;
+  background: #EEE;
+  border-radius: 3rpx;
+  vertical-align: middle;
+  margin-left: 8rpx;
+}
+.confidence-fill {
+  height: 100%;
+  border-radius: 3rpx;
+  background: var(--success);
+}
+
+/* 按钮 */
+.btn-primary {
+  background-color: var(--success);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  font-size: 28rpx;
+  text-align: center;
+}
+.btn-outline {
+  background-color: var(--bg-card);
+  color: var(--primary);
+  border: 2rpx solid var(--primary);
+  border-radius: 8rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  font-size: 28rpx;
+  text-align: center;
+}
+
+/* 冷知识彩蛋 */
+.fun-fact {
+  background-color: var(--primary-light);
+  padding: 24rpx;
+  margin: 24rpx 0;
+  border-radius: 0;
+}
+.fun-fact-label {
+  font-size: 24rpx;
+  color: var(--primary);
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+/* 加载遮罩 */
+.loading-mask {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+.loading-pulse {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  background: #FFFFFF;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.4; }
+  50% { transform: scale(1.8); opacity: 1; }
+}

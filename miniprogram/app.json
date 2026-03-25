@@ -1,0 +1,44 @@
+{
+  "pages": [
+    "pages/identify/identify",
+    "pages/chat/chat",
+    "pages/timeline/timeline",
+    "pages/passport/passport"
+  ],
+  "window": {
+    "backgroundColor": "#F7F5F0",
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTitleText": "识宝",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#8B6914",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/identify/identify",
+        "text": "识别",
+        "iconPath": "images/tab-identify.png",
+        "selectedIconPath": "images/tab-identify-active.png"
+      },
+      {
+        "pagePath": "pages/timeline/timeline",
+        "text": "时间线",
+        "iconPath": "images/tab-timeline.png",
+        "selectedIconPath": "images/tab-timeline-active.png"
+      },
+      {
+        "pagePath": "pages/passport/passport",
+        "text": "护照",
+        "iconPath": "images/tab-passport.png",
+        "selectedIconPath": "images/tab-passport-active.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "cloud": true,
+  "style": "v2"
+}

@@ -1,0 +1,134 @@
+<!-- pages/identify/identify.wxml -->
+<view class="page">
+  <!-- 拍照模式 -->
+  <view class="camera-section" wx:if="{{!hasResult}}">
+    <view class="camera-area">
+      <view class="camera-hint">将藏品对准框内，拍照识别</view>
+      <view class="viewfinder">
+        <view class="viewfinder-corner tl"></view>
+        <view class="viewfinder-corner tr"></view>
+        <view class="viewfinder-corner bl"></view>
+        <view class="viewfinder-corner br"></view>
+      </view>
+    </view>
+    <view class="camera-controls">
+      <view class="control-btn" bindtap="chooseFromAlbum">
+        <text class="control-label">相册</text>
+      </view>
+      <view class="shutter-btn" bindtap="takePhoto">
+        <view class="shutter-inner"></view>
+      </view>
+      <view class="control-btn" bindtap="goToPassport">
+        <text class="control-label">护照</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 识别结果 (连续滚动布局) -->
+  <scroll-view class="result-section" scroll-y wx:if="{{hasResult}}">
+    <!-- 藏品图片区域 -->
+    <view class="result-image-area">
+      <image class="result-image" src="{{result.image_url || tempImagePath}}" mode="aspectFill" wx:if="{{result.image_url || tempImagePath}}"/>
+      <view class="result-image-placeholder" wx:else>
+        <text class="placeholder-text">藏品图片</text>
+      </view>
+    </view>
+
+    <!-- 名称 + 朝代 -->
+    <view class="result-info">
+      <view class="result-name">{{result.name}}</view>
+      <view class="result-meta">
+        <text class="tag-dynasty">{{result.dynasty}}</text>
+        <text class="result-category">{{result.category}}</text>
+      </view>
+      <!-- 匹配度 -->
+      <view class="result-confidence" wx:if="{{confidence}}">
+        <text class="text-caption">匹配度</text>
+        <view class="confidence-bar">
+          <view class="confidence-fill" style="width: {{confidence * 100}}%"></view>
+        </view>
+        <text class="text-caption">{{(confidence * 100).toFixed(0)}}%</text>
+      </view>
+      <!-- 不确定标注 -->
+      <view class="uncertain-label" wx:if="{{uncertain}}">
+        <text class="uncertain-text">可能是此藏品，点击查看其他候选</text>
+      </view>
+    </view>
+
+    <!-- 候选列表 (低匹配度时) -->
+    <view class="candidates" wx:if="{{uncertain && candidates.length > 0}}">
+      <view class="candidate-item" wx:for="{{candidates}}" wx:key="artifact_id" bindtap="selectCandidate" data-index="{{index}}">
+        <text class="candidate-name">{{item.name}}</text>
+        <text class="candidate-dynasty">{{item.dynasty}}</text>
+      </view>
+    </view>
+
+    <!-- 简介 -->
+    <view class="content-section">
+      <view class="section-label">简介</view>
+      <text class="section-body">{{result.description}}</text>
+    </view>
+
+    <!-- 看点 -->
+    <view class="content-section" wx:if="{{result.highlights && result.highlights.length > 0}}">
+      <view class="section-label">看点</view>
+      <view class="highlight-item" wx:for="{{result.highlights}}" wx:key="index">
+        <text class="highlight-dot">·</text>
+        <text class="highlight-text">{{item}}</text>
+      </view>
+    </view>
+
+    <!-- 冷知识彩蛋 -->
+    <view class="fun-fact" wx:if="{{result.fun_fact}}">
+      <view class="fun-fact-label">你知道吗？</view>
+      <text class="fun-fact-text">{{result.fun_fact}}</text>
+    </view>
+
+    <!-- 标签 -->
+    <view class="tags-row" wx:if="{{result.tags && result.tags.length > 0}}">
+      <text class="tag-item" wx:for="{{result.tags}}" wx:key="index">{{item}}</text>
+    </view>
+
+    <!-- 底部占位 -->
+    <view style="height: 180rpx;"></view>
+  </scroll-view>
+
+  <!-- 底部操作栏 (结果页) -->
+  <view class="action-bar" wx:if="{{hasResult}}">
+    <view class="action-btn action-chat" bindtap="goToChat">
+      <text class="action-text">继续对话</text>
+    </view>
+    <view class="action-btn action-share" bindtap="shareArtifact">
+      <text class="action-text">分享</text>
+    </view>
+    <view class="action-btn action-retake" bindtap="retake">
+      <text class="action-text">再拍一件</text>
+    </view>
+  </view>
+
+  <!-- 未识别状态 -->
+  <view class="no-match" wx:if="{{noMatch}}">
+    <view class="no-match-icon">🔍</view>
+    <text class="no-match-title">{{noMatchMessage}}</text>
+    <text class="no-match-desc" wx:if="{{aiDescription}}">AI 推测：{{aiDescription}}</text>
+    <button class="btn-primary" style="width: 400rpx; margin-top: 40rpx;" bindtap="retake">重新拍照</button>
+  </view>
+
+  <!-- 识别中遮罩 -->
+  <view class="loading-mask" wx:if="{{identifying}}">
+    <image class="loading-preview" src="{{tempImagePath}}" mode="aspectFill" wx:if="{{tempImagePath}}"/>
+    <view class="loading-animation">
+      <view class="loading-pulse"></view>
+      <view class="loading-pulse" style="animation-delay: 0.4s;"></view>
+      <view class="loading-pulse" style="animation-delay: 0.8s;"></view>
+    </view>
+    <text class="loading-text">正在识别藏品...</text>
+    <text class="loading-hint">AI 分析中，通常 3-8 秒</text>
+  </view>
+
+  <!-- 错误提示 -->
+  <view class="error-toast" wx:if="{{error}}">
+    <text class="error-text">{{error}}</text>
+    <view class="error-retry" bindtap="retryIdentify">重试</view>
+  </view>
+</view>

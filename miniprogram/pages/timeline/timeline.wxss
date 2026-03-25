@@ -1,0 +1,28 @@
+.page { min-height:100vh; background:#F7F5F0; }
+.header { padding:60rpx 40rpx 40rpx; background:#FFF; border-bottom:2rpx solid #E8E4DC; }
+.header-title { font-size:44rpx; font-weight:bold; color:#333; margin-bottom:8rpx; }
+.header-date { font-size:26rpx; color:#999; }
+.empty-state { display:flex; flex-direction:column; align-items:center; padding:120rpx 40rpx; }
+.empty-icon-wrap { width:200rpx; height:200rpx; margin-bottom:40rpx; display:flex; align-items:center; justify-content:center; }
+.empty-compass { width:160rpx; height:160rpx; border:4rpx dashed #D5D0C4; border-radius:50%; }
+.empty-text { font-size:34rpx; color:#999; font-weight:500; margin-bottom:12rpx; }
+.empty-subtext { font-size:26rpx; color:#BBB; margin-bottom:60rpx; }
+.explore-btn { width:400rpx; height:88rpx; line-height:88rpx; background:#8B6914; color:#FFF; font-size:30rpx; border-radius:44rpx; border:none; }
+.explore-btn::after { border:none; }
+.timeline { position:relative; padding:40rpx 40rpx 40rpx 80rpx; }
+.timeline-line { position:absolute; left:104rpx; top:40rpx; bottom:200rpx; width:2rpx; background:#E8E4DC; }
+.dynasty-sep { display:flex; align-items:center; margin:32rpx 0 32rpx -24rpx; }
+.dynasty-line { flex:1; height:2rpx; background:#E8E4DC; }
+.dynasty-text { font-size:24rpx; color:#8B6914; padding:0 20rpx; white-space:nowrap; font-weight:500; }
+.timeline-node { display:flex; align-items:flex-start; margin-bottom:32rpx; position:relative; }
+.node-dot { width:32rpx; height:32rpx; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-right:24rpx; margin-top:20rpx; z-index:1; }
+.node-dot-inner { width:16rpx; height:16rpx; border-radius:50%; background:#8B6914; box-shadow:0 0 0 6rpx #F5EFE0; }
+.node-card { flex:1; background:#FFF; border-radius:16rpx; padding:24rpx 28rpx; }
+.node-name { font-size:30rpx; font-weight:600; color:#333; margin-right:16rpx; }
+.node-category { font-size:22rpx; color:#8B6914; background:#F5EFE0; padding:4rpx 14rpx; border-radius:16rpx; }
+.timeline-summary { display:flex; flex-direction:column; align-items:center; margin-top:60rpx; padding:40rpx 0; }
+.summary-divider { width:120rpx; height:2rpx; background:#E8E4DC; margin-bottom:32rpx; }
+.summary-text { font-size:32rpx; font-weight:bold; color:#8B6914; margin-bottom:8rpx; }
+.summary-count { font-size:26rpx; color:#999; }
+.share-btn { display:block; width:400rpx; height:88rpx; line-height:88rpx; text-align:center; margin:40rpx auto 0; background:#F5EFE0; color:#8B6914; font-size:30rpx; border-radius:44rpx; border:none; }
+.share-btn::after { border:none; }

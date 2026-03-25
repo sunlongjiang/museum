@@ -1,0 +1,47 @@
+<view class="page-chat">
+  <view class="context-bar">
+    <text class="context-name">{{artifactName}}</text>
+    <text class="tag-dynasty" wx:if="{{dynasty}}">{{dynasty}}</text>
+  </view>
+
+  <scroll-view class="conversation-area" scroll-y scroll-into-view="{{scrollTarget}}" scroll-with-animation enhanced show-scrollbar="{{false}}">
+    <!-- 空状态引导 -->
+    <view class="guide-section" wx:if="{{conversations.length === 0 && !loading}}">
+      <view class="guide-bubble">
+        <text class="guide-title">你好，我是你的文物探索伙伴</text>
+        <text class="guide-desc">关于「{{artifactName}}」，你可以这样问我：</text>
+        <view class="suggested-tags">
+          <view class="suggested-tag" wx:for="{{suggestedQuestions}}" wx:key="index" data-question="{{item}}" bindtap="onSuggestedTap">{{item}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 对话列表 -->
+    <view class="conversation-entry" wx:for="{{conversations}}" wx:key="index" id="entry-{{index}}">
+      <view class="user-question-row"><view class="user-question">{{item.question}}</view></view>
+      <view class="ai-answer-section">
+        <view class="confidence-label" wx:if="{{item.confidence === 'medium'}}">
+          <text class="confidence-text">AI推测，仅供参考</text>
+        </view>
+        <view class="ai-answer-body"><text class="ai-answer-content">{{item.answer}}</text></view>
+        <view class="source-annotation" wx:if="{{item.sources && item.sources.length > 0}}">
+          <text class="source-text">来源：{{item.sources[0]}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载中 -->
+    <view class="loading-entry" wx:if="{{loading}}" id="loading-indicator">
+      <view class="user-question-row"><view class="user-question">{{pendingQuestion}}</view></view>
+      <view class="ai-answer-section">
+        <view class="typing-dots"><view class="dot d1"></view><view class="dot d2"></view><view class="dot d3"></view></view>
+      </view>
+    </view>
+    <view style="height:32rpx;" id="scroll-bottom"></view>
+  </scroll-view>
+
+  <view class="input-bar">
+    <input class="input-field" placeholder="输入你的问题..." value="{{inputValue}}" bindinput="onInputChange" bindconfirm="onSend" confirm-type="send" disabled="{{loading}}"/>
+    <view class="send-btn {{inputValue ? 'send-btn-active' : ''}}" bindtap="onSend"><text class="send-btn-text">发送</text></view>
+  </view>
+</view>

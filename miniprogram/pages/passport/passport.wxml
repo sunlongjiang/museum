@@ -1,0 +1,49 @@
+<view class="page">
+  <view class="header">
+    <view class="header-top">
+      <text class="header-title">我的文化护照</text>
+      <text class="header-count">已收集 {{collected}}/{{total}} 件</text>
+    </view>
+    <view class="progress-bar"><view class="progress-fill" style="width:{{progressPercent}}%"></view></view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{collected === 0}}">
+    <view class="empty-passport">
+      <view class="empty-stamp"></view><view class="empty-stamp"></view>
+      <view class="empty-stamp"></view><view class="empty-stamp"></view>
+    </view>
+    <text class="empty-text">还没有印章，快去识别藏品吧！</text>
+    <button class="explore-btn" bindtap="goToIdentify">开始探索</button>
+  </view>
+
+  <!-- 印章集合 -->
+  <view class="stamps-section" wx:if="{{collected > 0}}">
+    <block wx:for="{{museumGroups}}" wx:key="museum">
+      <view class="museum-group">
+        <view class="museum-name">{{item.museum}}</view>
+        <view class="stamps-grid">
+          <view class="stamp-item {{s.collected ? 'collected' : 'locked'}}" wx:for="{{item.stamps}}" wx:for-item="s" wx:key="id">
+            <view class="stamp-icon {{s.collected ? '' : 'icon-locked'}}">
+              <text>{{s.collected ? '✓' : '?'}}</text>
+            </view>
+            <text class="stamp-name">{{s.collected ? s.name : '???'}}</text>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 成就 -->
+  <view class="achievements-section" wx:if="{{achievements.length > 0}}">
+    <view class="section-title">成就徽章</view>
+    <view class="achievements-grid">
+      <view class="achievement {{item.unlocked ? 'unlocked' : 'locked'}}" wx:for="{{achievements}}" wx:key="id">
+        <text class="achievement-icon">{{item.unlocked ? item.icon : '🔒'}}</text>
+        <text class="achievement-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <button class="share-btn" wx:if="{{collected > 0}}" bindtap="sharePassport">分享我的护照</button>
+</view>
