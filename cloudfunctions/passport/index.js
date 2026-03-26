@@ -12,6 +12,22 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const db = cloud.database()
 const _ = db.command
 
+// 分页获取所有记录 (微信云数据库单次 .get() 最多返回 20 条)
+async function getAll(collection, where, orderBy) {
+  const MAX_LIMIT = 20
+  const countResult = await collection.where(where).count()
+  const total = countResult.total
+  const batchTimes = Math.ceil(total / MAX_LIMIT)
+  const tasks = []
+  for (let i = 0; i < batchTimes; i++) {
+    let query = collection.where(where).skip(i * MAX_LIMIT).limit(MAX_LIMIT)
+    if (orderBy) query = query.orderBy(orderBy.field, orderBy.order)
+    tasks.push(query.get())
+  }
+  const results = await Promise.all(tasks)
+  return results.reduce((acc, cur) => acc.concat(cur.data), [])
+}
+
 // 成就定义
 const ACHIEVEMENTS = [
   { id: 'first_discovery', name: '初次探索', desc: '识别第一件藏品', condition: stamps => stamps.length >= 1, icon: '🔍' },
@@ -63,11 +79,12 @@ async function addStamp(openid, { artifactId, artifactName, dynasty, category, m
   })
 
   // 检查新解锁的成就
-  const { data: allStamps } = await db.collection('passport_stamps')
-    .where({ openid })
-    .get()
+  const allStamps = await getAll(
+    db.collection('passport_stamps'),
+    { openid }
+  )
 
-  const newAchievements = _checkNewAchievements(openid, allStamps)
+  const newAchievements = await _checkNewAchievements(openid, allStamps)
 
   return {
     success: true,
@@ -78,11 +95,12 @@ async function addStamp(openid, { artifactId, artifactName, dynasty, category, m
 }
 
 async function getPassport(openid) {
-  // 获取所有印章
-  const { data: stamps } = await db.collection('passport_stamps')
-    .where({ openid })
-    .orderBy('timestamp', 'desc')
-    .get()
+  // 获取所有印章 (分页)
+  const stamps = await getAll(
+    db.collection('passport_stamps'),
+    { openid },
+    { field: 'timestamp', order: 'desc' }
+  )
 
   // 按博物馆分组
   const byMuseum = {}
@@ -97,14 +115,16 @@ async function getPassport(openid) {
     })
   }
 
-  // 计算成就
-  const achievements = ACHIEVEMENTS.map(a => ({
-    id: a.id,
-    name: a.name,
-    desc: a.desc,
-    icon: a.icon,
-    unlocked: a.condition(stamps, 100) // 假设每馆 100 件
-  }))
+  // 查询各博物馆实际藏品数量
+  const museumIds = [...new Set(stamps.map(s => s.museum_id).filter(Boolean))]
+  const museumTotals = {}
+  for (const mid of museumIds) {
+    const countRes = await db.collection('artifacts').where({ museum_id: mid }).count()
+    museumTotals[mid] = countRes.total
+  }
+
+  // 计算成就 (使用实际博物馆藏品数)
+  const achievements = await _evaluateAchievements(stamps, museumTotals)
 
   return {
     success: true,
@@ -117,10 +137,11 @@ async function getPassport(openid) {
 async function getTimeline(openid, date) {
   const targetDate = date || new Date().toISOString().slice(0, 10)
 
-  const { data: records } = await db.collection('identification_history')
-    .where({ openid, date: targetDate })
-    .orderBy('timestamp', 'asc')
-    .get()
+  const records = await getAll(
+    db.collection('identification_history'),
+    { openid, date: targetDate },
+    { field: 'timestamp', order: 'asc' }
+  )
 
   // 按朝代排序 (从古到今)
   const dynastyOrder = [
@@ -155,12 +176,63 @@ async function getTimeline(openid, date) {
   }
 }
 
-function _checkNewAchievements(openid, stamps) {
+async function _checkNewAchievements(openid, stamps) {
+  // 获取已解锁的成就
+  const existingAchievements = await getAll(
+    db.collection('user_achievements'),
+    { openid }
+  )
+  const unlockedIds = new Set(existingAchievements.map(a => a.achievement_id))
+
+  // 查询博物馆藏品总数 (用于 complete_museum)
+  const museumIds = [...new Set(stamps.map(s => s.museum_id).filter(Boolean))]
+  const museumTotals = {}
+  for (const mid of museumIds) {
+    const countRes = await db.collection('artifacts').where({ museum_id: mid }).count()
+    museumTotals[mid] = countRes.total
+  }
+
+  // 检查每个成就
   const newlyUnlocked = []
   for (const a of ACHIEVEMENTS) {
-    if (a.condition(stamps, 100)) {
+    if (unlockedIds.has(a.id)) continue // 已解锁，跳过
+
+    const isUnlocked = a.id === 'complete_museum'
+      ? _checkCompleteMuseum(stamps, museumTotals)
+      : a.condition(stamps, 0)
+
+    if (isUnlocked) {
       newlyUnlocked.push({ id: a.id, name: a.name, icon: a.icon })
+      // 记录到数据库
+      db.collection('user_achievements').add({
+        data: { openid, achievement_id: a.id, unlocked_at: new Date() }
+      }).catch(err => console.warn('[passport] Failed to save achievement:', err.message))
     }
   }
   return newlyUnlocked
+}
+
+function _checkCompleteMuseum(stamps, museumTotals) {
+  // 按博物馆分组，检查是否有一个博物馆的藏品被全部收集
+  const byMuseum = {}
+  for (const s of stamps) {
+    const mid = s.museum_id
+    if (!mid) continue
+    if (!byMuseum[mid]) byMuseum[mid] = new Set()
+    byMuseum[mid].add(s.artifact_id)
+  }
+  for (const [mid, collected] of Object.entries(byMuseum)) {
+    const total = museumTotals[mid] || 0
+    if (total > 0 && collected.size >= total) return true
+  }
+  return false
+}
+
+async function _evaluateAchievements(stamps, museumTotals) {
+  return ACHIEVEMENTS.map(a => {
+    const unlocked = a.id === 'complete_museum'
+      ? _checkCompleteMuseum(stamps, museumTotals)
+      : a.condition(stamps, 0)
+    return { id: a.id, name: a.name, desc: a.desc, icon: a.icon, unlocked }
+  })
 }
