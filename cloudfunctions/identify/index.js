@@ -8,8 +8,10 @@
 const cloud = require('wx-server-sdk')
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
-const { callVision } = require('../shared/llm-client')
-const { searchArtifacts, THRESHOLDS } = require('../shared/vector-search')
+const { callVision } = require('./shared/llm-client')
+const { searchArtifacts, THRESHOLDS } = require('./shared/vector-search')
+
+const MAX_DAILY_IDENTIFY = 20
 
 // LLM 提取藏品特征的 prompt
 const IDENTIFY_PROMPT = `你是一位博物馆文物鉴定专家。请仔细观察这张图片中的文物/藏品，提取以下结构化特征。
@@ -31,9 +33,28 @@ exports.main = async (event, context) => {
   const wxContext = cloud.getWXContext()
 
   try {
+    // 0. 每日频率限制
+    const db = cloud.database()
+    const today = new Date().toISOString().slice(0, 10)
+    const dailyCount = await db.collection('identification_history')
+      .where({ openid: wxContext.OPENID, date: today })
+      .count()
+    if (dailyCount.total >= MAX_DAILY_IDENTIFY) {
+      return {
+        success: false,
+        error: 'rate_limited',
+        message: `今日识别次数已达上限（${MAX_DAILY_IDENTIFY}次），明天再来吧`
+      }
+    }
+
     // 1. 从云存储读取图片
     const fileRes = await cloud.downloadFile({ fileID })
     const imageBase64 = fileRes.fileContent.toString('base64')
+
+    // 清理云存储中的临时图片 (异步，不阻塞)
+    cloud.deleteFile({ fileList: [fileID] }).catch(err => {
+      console.warn('[identify] Failed to delete temp file:', err.message)
+    })
 
     // 2. 调用多模态 LLM 提取特征
     let features

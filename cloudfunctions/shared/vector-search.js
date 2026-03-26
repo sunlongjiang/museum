@@ -33,11 +33,19 @@ async function searchArtifacts(features, museumId) {
   const conditions = {}
   if (museumId) conditions.museum_id = museumId
 
-  // 获取所有藏品 (MVP: 100件以内，全量比对)
-  const { data: artifacts } = await db.collection('artifacts')
-    .where(conditions)
-    .limit(200)
-    .get()
+  // 分页获取所有藏品 (微信云数据库单次最多 20 条)
+  const MAX_LIMIT = 20
+  const countResult = await db.collection('artifacts').where(conditions).count()
+  const total = countResult.total
+  const batchTimes = Math.ceil(total / MAX_LIMIT)
+  const tasks = []
+  for (let i = 0; i < batchTimes; i++) {
+    tasks.push(
+      db.collection('artifacts').where(conditions).skip(i * MAX_LIMIT).limit(MAX_LIMIT).get()
+    )
+  }
+  const results = await Promise.all(tasks)
+  const artifacts = results.reduce((acc, cur) => acc.concat(cur.data), [])
 
   if (!artifacts || artifacts.length === 0) {
     return { matches: [], topMatch: null, confidence: 0 }

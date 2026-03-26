@@ -1,4 +1,4 @@
-const app = getApp()
+const { CLOUD_FN } = require('../../utils/constants')
 
 Page({
   data: { today: '', records: [], timelineData: [], timeSpan: '' },
@@ -6,36 +6,40 @@ Page({
   onShow() {
     const now = new Date()
     const today = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`
-    const records = app.globalData.todayRecords || []
+    this.setData({ today })
+    this.loadTimeline()
+  },
 
-    // 按朝代排序
-    const dynastyOrder = ['新石器时代','夏','商','西周','春秋','战国','秦','西汉','东汉','三国','南北朝','隋','唐','五代','北宋','南宋','元','明','清']
-    const sorted = [...records].sort((a, b) => {
-      const ai = dynastyOrder.findIndex(d => (a.dynasty || '').includes(d))
-      const bi = dynastyOrder.findIndex(d => (b.dynasty || '').includes(d))
-      return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi)
-    })
+  async loadTimeline() {
+    try {
+      const res = await wx.cloud.callFunction({
+        name: CLOUD_FN.PASSPORT,
+        data: { action: 'getTimeline', date: new Date().toISOString().slice(0, 10) }
+      })
+      const r = res.result || {}
+      const sorted = r.records || []
 
-    // 生成时间线数据
-    const timelineData = []
-    let currentDynasty = ''
-    for (const r of sorted) {
-      const d = r.dynasty || '未知'
-      if (d !== currentDynasty) {
-        currentDynasty = d
-        timelineData.push({ type: 'dynasty', dynasty: d })
+      // 生成时间线数据
+      const timelineData = []
+      let currentDynasty = ''
+      for (const record of sorted) {
+        const d = record.dynasty || '未知'
+        if (d !== currentDynasty) {
+          currentDynasty = d
+          timelineData.push({ type: 'dynasty', dynasty: d })
+        }
+        timelineData.push({ type: 'artifact', name: record.artifact_name, category: record.category || '文物' })
       }
-      timelineData.push({ type: 'artifact', name: r.name, category: r.category || '文物' })
-    }
 
-    let timeSpan = ''
-    if (sorted.length >= 2) {
-      const first = sorted[0].dynasty || ''
-      const last = sorted[sorted.length - 1].dynasty || ''
-      if (first !== last) timeSpan = `今天你穿越了从${first}到${last}的历史`
+      this.setData({
+        records: sorted,
+        timelineData,
+        timeSpan: r.timeSpan || ''
+      })
+    } catch (err) {
+      console.error('加载时间线失败:', err)
+      wx.showToast({ title: '加载失败', icon: 'none' })
     }
-
-    this.setData({ today, records: sorted, timelineData, timeSpan })
   },
 
   goToIdentify() { wx.switchTab({ url: '/pages/identify/identify' }) },
