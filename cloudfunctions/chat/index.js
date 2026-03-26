@@ -7,8 +7,8 @@
 const cloud = require('wx-server-sdk')
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
-const { callChat } = require('../shared/llm-client')
-const { filterInput, checkOutput, buildSystemPrompt } = require('../shared/guardrail')
+const { callChat } = require('./shared/llm-client')
+const { filterInput, checkOutput, buildSystemPrompt } = require('./shared/guardrail')
 
 const MAX_CONTEXT_ROUNDS = 5
 
