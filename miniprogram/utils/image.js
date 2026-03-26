@@ -8,7 +8,7 @@
  * @param {number} maxSize 最大字节数 (默认 1MB)
  * @returns {Promise<string>} 压缩后的临时文件路径
  */
-export function compressImage(filePath, maxSize = 1 * 1024 * 1024) {
+function compressImage(filePath, maxSize = 1 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
     // 先检查原始大小
     wx.getFileInfo({
@@ -39,7 +39,7 @@ export function compressImage(filePath, maxSize = 1 * 1024 * 1024) {
  * @param {string} filePath 图片路径
  * @returns {Promise<{ok: boolean, reason?: string}>}
  */
-export function checkImageQuality(filePath) {
+function checkImageQuality(filePath) {
   return new Promise((resolve) => {
     wx.getImageInfo({
       src: filePath,
@@ -63,7 +63,7 @@ export function checkImageQuality(filePath) {
  * @param {'camera'|'album'} source
  * @returns {Promise<string>} 图片临时路径
  */
-export function chooseImage(source = 'camera') {
+function chooseImage(source = 'camera') {
   return new Promise((resolve, reject) => {
     wx.chooseMedia({
       count: 1,
@@ -77,3 +77,5 @@ export function chooseImage(source = 'camera') {
     })
   })
 }
+
+module.exports = { compressImage, checkImageQuality, chooseImage }
