@@ -52,7 +52,7 @@ async function filterInput(input, cloud) {
         scene: 1,
         openid: 'system'
       })
-      if (result?.result?.suggest !== 'pass') {
+      if (!result || !result.result || result.result.suggest !== 'pass') {
         return { safe: false, reason: '内容包含敏感信息，请修改后重试' }
       }
     }
