@@ -1,5 +1,5 @@
 // 设计系统 Token
-export const COLORS = {
+const COLORS = {
   primary: '#8B6914',
   primaryLight: '#F5EFE0',
   primaryDark: '#6B5010',
@@ -15,14 +15,14 @@ export const COLORS = {
 }
 
 // 匹配度阈值
-export const MATCH_THRESHOLDS = {
-  HIGH: 0.7,    // 高置信 → 直接展示
-  MEDIUM: 0.5,  // 中置信 → "可能是..."
+const MATCH_THRESHOLDS = {
+  HIGH: 0.85,   // 高置信 → 直接展示
+  MEDIUM: 0.60, // 中置信 → "可能是..."
   LOW: 0.0      // 低置信 → "未能识别"
 }
 
 // API 限制
-export const LIMITS = {
+const LIMITS = {
   MAX_IMAGE_SIZE: 1 * 1024 * 1024, // 1MB
   MAX_CHAT_ROUNDS: 10,
   MAX_DAILY_IDENTIFY: 20,
@@ -30,8 +30,10 @@ export const LIMITS = {
 }
 
 // 云函数名
-export const CLOUD_FN = {
+const CLOUD_FN = {
   IDENTIFY: 'identify',
   CHAT: 'chat',
   PASSPORT: 'passport'
 }
+
+module.exports = { COLORS, MATCH_THRESHOLDS, LIMITS, CLOUD_FN }

@@ -1,0 +1,6 @@
+node_modules
+.idea/
+*.log
+project.private.config.json
+cloudfunctions/*/package-lock.json
+package-lock.json
