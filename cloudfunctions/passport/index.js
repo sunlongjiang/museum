@@ -16,7 +16,7 @@ const _ = db.command
 const ACHIEVEMENTS = [
   { id: 'first_discovery', name: '初次探索', desc: '识别第一件藏品', condition: stamps => stamps.length >= 1, icon: '🔍' },
   { id: 'curious_10', name: '好奇宝宝', desc: '识别10件藏品', condition: stamps => stamps.length >= 10, icon: '🧐' },
-  { id: 'bronze_master', name: '青铜器大师', desc: '识别10件青铜器', condition: stamps => stamps.filter(s => s.category?.includes('青铜器')).length >= 10, icon: '🏆' },
+  { id: 'bronze_master', name: '青铜器大师', desc: '识别10件青铜器', condition: stamps => stamps.filter(s => s && s.category && s.category.includes('青铜器')).length >= 10, icon: '🏆' },
   { id: 'time_traveler', name: '时空旅行者', desc: '识别跨越3个朝代的藏品', condition: stamps => new Set(stamps.map(s => s.dynasty)).size >= 3, icon: '⏳' },
   { id: 'museum_50', name: '半百收藏家', desc: '识别50件藏品', condition: stamps => stamps.length >= 50, icon: '👑' },
   { id: 'complete_museum', name: '博物馆通关', desc: '集齐一个博物馆的所有藏品', condition: (stamps, total) => total > 0 && stamps.length >= total, icon: '🎖️' }

@@ -1,0 +1,11 @@
+{
+  "name": "museum-ai-companion",
+  "private": true,
+  "scripts": {
+    "sync-shared": "bash scripts/sync-shared.sh",
+    "import-artifacts": "node scripts/import-artifacts.js"
+  },
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
