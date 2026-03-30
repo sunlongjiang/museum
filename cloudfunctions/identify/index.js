@@ -8,8 +8,8 @@
 const cloud = require('wx-server-sdk')
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
-const { callVision } = require('../shared/llm-client')
-const { searchArtifacts, THRESHOLDS } = require('../shared/vector-search')
+const { callVision } = require('./shared/llm-client')
+const { searchArtifacts, THRESHOLDS } = require('./shared/vector-search')
 
 // LLM 提取藏品特征的 prompt
 const IDENTIFY_PROMPT = `你是一位博物馆文物鉴定专家。请仔细观察这张图片中的文物/藏品，提取以下结构化特征。
@@ -34,6 +34,26 @@ exports.main = async (event, context) => {
     // 1. 从云存储读取图片
     const fileRes = await cloud.downloadFile({ fileID })
     const imageBase64 = fileRes.fileContent.toString('base64')
+
+    // 1.5 图片内容安全检测
+    try {
+      const imgCheck = await cloud.openapi.security.imgSecCheck({
+        media: {
+          contentType: 'image/jpeg',
+          value: fileRes.fileContent
+        }
+      })
+      if (imgCheck && imgCheck.errCode !== 0) {
+        return {
+          success: false,
+          error: 'image_rejected',
+          message: '图片内容不合规，请更换图片'
+        }
+      }
+    } catch (secErr) {
+      // imgSecCheck 失败不阻塞，降级通过
+      console.warn('[identify] imgSecCheck failed:', secErr.message)
+    }
 
     // 2. 调用多模态 LLM 提取特征
     let features
