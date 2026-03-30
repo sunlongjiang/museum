@@ -1,7 +1,14 @@
 const { CLOUD_FN } = require('../../utils/constants')
 
 Page({
-  data: { collected: 0, total: 100, progressPercent: 0, museumGroups: [], achievements: [] },
+  data: {
+    collected: 0,
+    total: 100,
+    progressPercent: 0,
+    museumGroups: [],
+    achievements: [],
+    hasAchievements: false
+  },
 
   onShow() { this.loadPassport() },
 
@@ -18,15 +25,28 @@ Page({
       for (const [mid, stamps] of Object.entries(byMuseum)) {
         museumGroups.push({
           museum: mid === 'national-museum' ? '中国国家博物馆' : mid,
-          stamps: stamps.map(s => ({ id: s.artifact_id, name: s.artifact_name, collected: true }))
+          stamps: stamps.map(s => ({
+            id: s.artifact_id,
+            displayName: s.artifact_name,
+            stampItemClass: 'stamp-item collected',
+            stampIconClass: 'stamp-icon',
+            stampIconText: '✓'
+          }))
         })
       }
+
+      const achievements = (r.achievements || []).map(item => ({
+        ...item,
+        achievementClass: item.unlocked ? 'achievement unlocked' : 'achievement locked',
+        displayIcon: item.unlocked ? item.icon : '🔒'
+      }))
 
       this.setData({
         collected,
         progressPercent: Math.min(100, (collected / total) * 100),
         museumGroups,
-        achievements: r.achievements || []
+        achievements,
+        hasAchievements: achievements.length > 0
       })
     } catch (err) {
       console.error('加载护照失败:', err)
@@ -36,7 +56,7 @@ Page({
 
   goToIdentify() { wx.switchTab({ url: '/pages/identify/identify' }) },
 
-  sharePassport() { wx.showShareMenu({ withShareTicket: true }) },
+  // sharePassport 已移除，分享通过 button open-type="share" 触发 onShareAppMessage
 
   onShareAppMessage() {
     return {

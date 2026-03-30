@@ -28,3 +28,5 @@
 .send-btn { width:120rpx; height:72rpx; display:flex; align-items:center; justify-content:center; background:var(--border); border-radius:36rpx; }
 .send-btn-active { background:var(--primary); }
 .send-btn-text { font-size:28rpx; color:#FFF; font-weight:500; }
+.cursor-blink { color:var(--primary); animation:blink 0.8s step-end infinite; font-weight:300; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }

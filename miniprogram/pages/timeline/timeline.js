@@ -1,7 +1,7 @@
 const app = getApp()
 
 Page({
-  data: { today: '', records: [], timelineData: [], timeSpan: '' },
+  data: { today: '', records: [], timelineData: [], timeSpan: '', hasRecords: false, recordCount: 0 },
 
   onShow() {
     const now = new Date()
@@ -23,9 +23,9 @@ Page({
       const d = r.dynasty || '未知'
       if (d !== currentDynasty) {
         currentDynasty = d
-        timelineData.push({ type: 'dynasty', dynasty: d })
+        timelineData.push({ type: 'dynasty', dynasty: d, isDynasty: true, isArtifact: false })
       }
-      timelineData.push({ type: 'artifact', name: r.name, category: r.category || '文物' })
+      timelineData.push({ type: 'artifact', name: r.name, category: r.category || '文物', isDynasty: false, isArtifact: true })
     }
 
     let timeSpan = ''
@@ -35,7 +35,14 @@ Page({
       if (first !== last) timeSpan = `今天你穿越了从${first}到${last}的历史`
     }
 
-    this.setData({ today, records: sorted, timelineData, timeSpan })
+    this.setData({
+      today,
+      records: sorted,
+      timelineData,
+      timeSpan,
+      hasRecords: sorted.length > 0,
+      recordCount: sorted.length
+    })
   },
 
   goToIdentify() { wx.switchTab({ url: '/pages/identify/identify' }) },

@@ -28,7 +28,7 @@
   <scroll-view class="result-section" scroll-y wx:if="{{hasResult}}">
     <!-- 藏品图片区域 -->
     <view class="result-image-area">
-      <image class="result-image" src="{{result.image_url || tempImagePath}}" mode="aspectFill" wx:if="{{result.image_url || tempImagePath}}"/>
+      <image class="result-image" src="{{resultImageSrc}}" mode="aspectFill" wx:if="{{resultImageSrc}}"/>
       <view class="result-image-placeholder" wx:else>
         <text class="placeholder-text">藏品图片</text>
       </view>
@@ -45,9 +45,9 @@
       <view class="result-confidence" wx:if="{{confidence}}">
         <text class="text-caption">匹配度</text>
         <view class="confidence-bar">
-          <view class="confidence-fill" style="width: {{confidence * 100}}%"></view>
+          <view class="confidence-fill" style="width: {{confidencePercent}}%"></view>
         </view>
-        <text class="text-caption">{{(confidence * 100).toFixed(0)}}%</text>
+        <text class="text-caption">{{confidencePercent}}%</text>
       </view>
       <!-- 不确定标注 -->
       <view class="uncertain-label" wx:if="{{uncertain}}">
@@ -56,7 +56,7 @@
     </view>
 
     <!-- 候选列表 (低匹配度时) -->
-    <view class="candidates" wx:if="{{uncertain && candidates.length > 0}}">
+    <view class="candidates" wx:if="{{hasCandidates}}">
       <view class="candidate-item" wx:for="{{candidates}}" wx:key="artifact_id" bindtap="selectCandidate" data-index="{{index}}">
         <text class="candidate-name">{{item.name}}</text>
         <text class="candidate-dynasty">{{item.dynasty}}</text>
@@ -70,7 +70,7 @@
     </view>
 
     <!-- 看点 -->
-    <view class="content-section" wx:if="{{result.highlights && result.highlights.length > 0}}">
+    <view class="content-section" wx:if="{{hasHighlights}}">
       <view class="section-label">看点</view>
       <view class="highlight-item" wx:for="{{result.highlights}}" wx:key="index">
         <text class="highlight-dot">·</text>
@@ -85,8 +85,21 @@
     </view>
 
     <!-- 标签 -->
-    <view class="tags-row" wx:if="{{result.tags && result.tags.length > 0}}">
+    <view class="tags-row" wx:if="{{hasTags}}">
       <text class="tag-item" wx:for="{{result.tags}}" wx:key="index">{{item}}</text>
+    </view>
+
+    <!-- 智能推荐 -->
+    <view class="recommend-section" wx:if="{{recommendations.length > 0}}">
+      <view class="section-label">你可能也喜欢</view>
+      <scroll-view class="recommend-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="recommend-list">
+          <view class="recommend-card" wx:for="{{recommendations}}" wx:key="artifact_id" bindtap="onRecommendTap" data-id="{{item.artifact_id}}">
+            <text class="recommend-name">{{item.name}}</text>
+            <text class="recommend-dynasty">{{item.dynasty}}</text>
+          </view>
+        </view>
+      </scroll-view>
     </view>
 
     <!-- 底部占位 -->
@@ -98,13 +111,19 @@
     <view class="action-btn action-chat" bindtap="goToChat">
       <text class="action-text">继续对话</text>
     </view>
-    <view class="action-btn action-share" bindtap="shareArtifact">
-      <text class="action-text">分享</text>
+    <view class="action-btn action-poster" bindtap="generatePoster">
+      <text class="action-text">生成海报</text>
     </view>
+    <button class="action-btn action-share" open-type="share">
+      <text class="action-text">分享</text>
+    </button>
     <view class="action-btn action-retake" bindtap="retake">
       <text class="action-text">再拍一件</text>
     </view>
   </view>
+
+  <!-- 海报 Canvas (隐藏) -->
+  <canvas type="2d" id="poster-canvas" style="position:fixed;left:-9999px;width:600px;height:800px;"></canvas>
 
   <!-- 未识别状态 -->
   <view class="no-match" wx:if="{{noMatch}}">
@@ -114,21 +133,54 @@
     <button class="btn-primary" style="width: 400rpx; margin-top: 40rpx;" bindtap="retake">重新拍照</button>
   </view>
 
-  <!-- 识别中遮罩 -->
+  <!-- 识别中遮罩（分步过程可视化）-->
   <view class="loading-mask" wx:if="{{identifying}}">
     <image class="loading-preview" src="{{tempImagePath}}" mode="aspectFill" wx:if="{{tempImagePath}}"/>
-    <view class="loading-animation">
-      <view class="loading-pulse"></view>
-      <view class="loading-pulse" style="animation-delay: 0.4s;"></view>
-      <view class="loading-pulse" style="animation-delay: 0.8s;"></view>
+    <view class="identify-steps">
+      <view class="step-item {{currentStep >= 0 ? 'step-active' : ''}}" wx:if="{{currentStep >= 0}}">
+        <view class="step-dot"></view>
+        <text class="step-text">正在观察器形...</text>
+      </view>
+      <view class="step-item {{currentStep >= 1 ? 'step-active' : ''}}" wx:if="{{currentStep >= 1}}">
+        <view class="step-dot"></view>
+        <text class="step-text">正在分析纹饰...</text>
+      </view>
+      <view class="step-item {{currentStep >= 2 ? 'step-active' : ''}}" wx:if="{{currentStep >= 2}}">
+        <view class="step-dot"></view>
+        <text class="step-text">正在匹配朝代...</text>
+      </view>
+      <view class="step-item {{currentStep >= 3 ? 'step-active' : ''}}" wx:if="{{currentStep >= 3}}">
+        <view class="step-dot"></view>
+        <text class="step-text">正在查找知识库...</text>
+      </view>
     </view>
-    <text class="loading-text">正在识别藏品...</text>
-    <text class="loading-hint">AI 分析中，通常 3-8 秒</text>
+    <text class="loading-hint">AI 分析中</text>
   </view>
 
   <!-- 错误提示 -->
   <view class="error-toast" wx:if="{{error}}">
     <text class="error-text">{{error}}</text>
     <view class="error-retry" bindtap="retryIdentify">重试</view>
+  </view>
+
+  <!-- 首次使用引导 -->
+  <view class="onboarding-mask" wx:if="{{showOnboarding}}" bindtap="dismissOnboarding">
+    <view class="onboarding-content">
+      <view class="onboarding-step">
+        <text class="onboarding-icon">📷</text>
+        <text class="onboarding-label">对准文物</text>
+      </view>
+      <view class="onboarding-arrow">→</view>
+      <view class="onboarding-step">
+        <text class="onboarding-icon">🔍</text>
+        <text class="onboarding-label">拍照识别</text>
+      </view>
+      <view class="onboarding-arrow">→</view>
+      <view class="onboarding-step">
+        <text class="onboarding-icon">💬</text>
+        <text class="onboarding-label">AI 讲解</text>
+      </view>
+    </view>
+    <text class="onboarding-dismiss">点击任意位置开始</text>
   </view>
 </view>

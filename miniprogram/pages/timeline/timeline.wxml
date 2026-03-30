@@ -7,7 +7,7 @@
   </view>
 
   <!-- 空状态 -->
-  <view class="empty-state" wx:if="{{records.length === 0}}">
+  <view class="empty-state" wx:if="{{!hasRecords}}">
     <view class="empty-icon-wrap">
       <view class="empty-compass"></view>
     </view>
@@ -17,15 +17,15 @@
   </view>
 
   <!-- 时间线 -->
-  <view class="timeline" wx:if="{{records.length > 0}}">
+  <view class="timeline" wx:if="{{hasRecords}}">
     <view class="timeline-line"></view>
     <block wx:for="{{timelineData}}" wx:key="index">
-      <view class="dynasty-sep" wx:if="{{item.type === 'dynasty'}}">
+      <view class="dynasty-sep" wx:if="{{item.isDynasty}}">
         <view class="dynasty-line"></view>
         <text class="dynasty-text">{{item.dynasty}}</text>
         <view class="dynasty-line"></view>
       </view>
-      <view class="timeline-node" wx:if="{{item.type === 'artifact'}}">
+      <view class="timeline-node" wx:if="{{item.isArtifact}}">
         <view class="node-dot"><view class="node-dot-inner"></view></view>
         <view class="node-card">
           <text class="node-name">{{item.name}}</text>
@@ -36,7 +36,7 @@
     <view class="timeline-summary">
       <view class="summary-divider"></view>
       <text class="summary-text" wx:if="{{timeSpan}}">{{timeSpan}}</text>
-      <text class="summary-count">共识别 {{records.length}} 件藏品</text>
+      <text class="summary-count">共识别 {{recordCount}} 件藏品</text>
     </view>
     <button class="share-btn" bindtap="shareTimeline">分享今日旅程</button>
   </view>

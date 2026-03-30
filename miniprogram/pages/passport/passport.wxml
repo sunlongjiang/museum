@@ -23,11 +23,11 @@
       <view class="museum-group">
         <view class="museum-name">{{item.museum}}</view>
         <view class="stamps-grid">
-          <view class="stamp-item {{s.collected ? 'collected' : 'locked'}}" wx:for="{{item.stamps}}" wx:for-item="s" wx:key="id">
-            <view class="stamp-icon {{s.collected ? '' : 'icon-locked'}}">
-              <text>{{s.collected ? '✓' : '?'}}</text>
+          <view class="{{s.stampItemClass}}" wx:for="{{item.stamps}}" wx:for-item="s" wx:key="id">
+            <view class="{{s.stampIconClass}}">
+              <text>{{s.stampIconText}}</text>
             </view>
-            <text class="stamp-name">{{s.collected ? s.name : '???'}}</text>
+            <text class="stamp-name">{{s.displayName}}</text>
           </view>
         </view>
       </view>
@@ -35,15 +35,15 @@
   </view>
 
   <!-- 成就 -->
-  <view class="achievements-section" wx:if="{{achievements.length > 0}}">
+  <view class="achievements-section" wx:if="{{hasAchievements}}">
     <view class="section-title">成就徽章</view>
     <view class="achievements-grid">
-      <view class="achievement {{item.unlocked ? 'unlocked' : 'locked'}}" wx:for="{{achievements}}" wx:key="id">
-        <text class="achievement-icon">{{item.unlocked ? item.icon : '🔒'}}</text>
+      <view class="{{item.achievementClass}}" wx:for="{{achievements}}" wx:key="id">
+        <text class="achievement-icon">{{item.displayIcon}}</text>
         <text class="achievement-name">{{item.name}}</text>
       </view>
     </view>
   </view>
 
-  <button class="share-btn" wx:if="{{collected > 0}}" bindtap="sharePassport">分享我的护照</button>
+  <button class="share-btn" wx:if="{{collected > 0}}" open-type="share">分享我的护照</button>
 </view>

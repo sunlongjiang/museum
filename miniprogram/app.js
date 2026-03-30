@@ -5,7 +5,7 @@ App({
       return
     }
     wx.cloud.init({
-      env: 'your-env-id',
+      env: 'cloudbase-1ge6e1ohc7aaea20',
       traceUser: true
     })
   },
